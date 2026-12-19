@@ -127,10 +127,9 @@ class TestProtoPlugin(NmkBaseTester):
         # Run in a subprocess to check code conflicts (otherwise fail since sample module is not installed in project/workspace venv)
         cp = subprocess.run(["uv", "run", "nmk", "-p", "ref_proto_python_ko.yml", "proto.check.py"], check=False, cwd=self.test_folder)
         assert cp.returncode == 1
-        assert (
-            "An error occurred during task proto.check.py build: Couldn't build proto file into descriptor pool: duplicate symbol 'FOO'"
-            in (self.test_folder / ".nmk" / "nmk.log").read_text()
-        )
+        assert "An error occurred during task proto.check.py build: Couldn't build proto file into descriptor pool: duplicate symbol 'FOO'" in (
+            self.test_folder / ".nmk" / "nmk.log"
+        ).read_text(encoding="utf-8")
 
         # Retry with disabled check
         cp = subprocess.run(
