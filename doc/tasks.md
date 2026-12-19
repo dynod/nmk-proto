@@ -1,4 +1,4 @@
-# Tasks
+# 🛠️ Tasks
 
 The **`nmk-proto`** plugin defines the tasks described below.
 

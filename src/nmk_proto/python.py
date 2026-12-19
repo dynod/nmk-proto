@@ -43,7 +43,8 @@ class OutputFoldersFinder(NmkListConfigResolver):
             # Return all folders relative to python folder
             target_src = _get_python_src_folder(self.model)
             return [str(target_src / p) for p in input_subdirs]
-        else:
+        else:  # pragma: no cover
+            # Not a python project
             return []
 
 
@@ -214,7 +215,7 @@ class ProtoPythonChecker(NmkTaskBuilder):
     proto.check.py task builder
     """
 
-    def build(self, src_folders: list[str]):  # type: ignore
+    def build(self, src_folders: list[str]):  # type: ignore  # pragma: no cover
         """
         Check generated python files import
 

@@ -4,8 +4,8 @@
         "tamasfe.even-better-toml",
         "charliermarsh.ruff",
         "ms-python.python",
-        "prettier.prettier-vscode",
-        "ms-vscode.live-server",
+        "esbenp.prettier-vscode",
+        "jebbs.plantuml",
         "drblury.protobuf-vsc",
         "eamodio.gitlens",
         "streetsidesoftware.code-spell-checker"

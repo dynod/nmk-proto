@@ -3,8 +3,8 @@
 # Contribute to "gitIgnoredFiles" config in nmk.yml instead!
 .nmk
 out
-venv
-.buildenv/
+.venv
+uv.lock
 .eggs/
 *.egg-info/
 *.pyc

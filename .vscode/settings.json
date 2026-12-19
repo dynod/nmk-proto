@@ -7,12 +7,10 @@
         "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnSave": true
     },
-    "python.defaultInterpreterPath": "venv/bin/python",
     "python.autoComplete.extraPaths": [
         "src"
     ],
     "cSpell.words": [
-        "isort",
         "noqa",
         "pycache",
         "pylint",
@@ -35,33 +33,36 @@
     ],
     "python.testing.pytestEnabled": true,
     "files.watcherExclude": {
-        "**/venv/**": true
+        "**/.venv/**": true
     },
     "editor.formatOnSave": true,
     "[yaml]": {
-        "editor.defaultFormatter": "prettier.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
     "task.allowAutomaticTasks": "on",
     "terminal.integrated.defaultProfile.windows": "Git Bash",
     "terminal.integrated.profiles.linux": {
         "bash": {
             "args": [
-                "--init-file",
-                ".buildenv/shell.sh"
+                "./buildenv.sh",
+                "shell"
             ]
         }
     },
     "terminal.integrated.profiles.windows": {
         "Git Bash": {
             "args": [
-                "--init-file",
-                ".buildenv/shell.sh"
+                "./buildenv.sh",
+                "shell"
             ]
         },
         "Command Prompt": {
             "args": [
-                "/k",
-                ".buildenv\\shell.cmd"
+                "/c",
+                "buildenv.cmd",
+                "shell",
+                "--shell",
+                "cmd"
             ]
         }
     },
