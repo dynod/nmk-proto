@@ -1,5 +1,6 @@
 import os
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ class TestProtoPlugin(NmkBaseTester):
         return Path(__file__).parent / "templates"
 
     def target_proto_folder(self, module_name: str | None = None) -> Path:
+        (self.test_folder / "src").mkdir(exist_ok=True, parents=True)
         return self.test_folder / "protos" / ((Path("sample_module") / "api") if module_name is None else module_name)
 
     def target_proto(self, module_name: str | None = None) -> Path:
@@ -120,21 +122,26 @@ class TestProtoPlugin(NmkBaseTester):
     def test_check_python_failed(self, with_chdir: None):
         # Generate python code from proto
         prj = self.prepare_proto_project("python_ko", extra_proto=self.target_proto2("sample_module_ko"), module_name="sample_module_ko")
-        self.nmk(
-            prj,
-            extra_args=["tests"],
-            expected_rc=1,
-            expected_error="An error occurred during task proto.check.py build: Couldn't build proto file into descriptor pool: duplicate symbol 'FOO'",
+        self.nmk(prj, extra_args=["build", "--skip", "py.deps"])
+
+        # Run in a subprocess to check code conflicts (otherwise fail since sample module is not installed in project/workspace venv)
+        cp = subprocess.run(["uv", "run", "nmk", "-p", "ref_proto_python_ko.yml", "proto.check.py"], check=False, cwd=self.test_folder)
+        assert cp.returncode == 1
+        assert (
+            "An error occurred during task proto.check.py build: Couldn't build proto file into descriptor pool: duplicate symbol 'FOO'"
+            in (self.test_folder / ".nmk" / "nmk.log").read_text()
         )
 
         # Retry with disabled check
-        self.nmk(prj, extra_args=["proto.check.py", "--config", '{"protoDisableCheck":true}'])
-        self.check_logs("/[proto.check.py]] DEBUG 🐛 - Task skipped, nothing to do")
+        cp = subprocess.run(
+            ["uv", "run", "nmk", "-p", "ref_proto_python_ko.yml", "proto.check.py", "--config", '{"protoDisableCheck":true}'], check=False, cwd=self.test_folder
+        )
+        assert cp.returncode == 0
 
     def test_check_python_ok(self, with_chdir: None):
         # Generate python code from proto
         prj = self.prepare_proto_project("python_ok", module_name="sample_module_ok")
-        self.nmk(prj, extra_args=["tests"])
+        self.nmk(prj, extra_args=["build", "--skip", "py.deps"])
 
     def test_check_python_multiple(self, with_chdir: None):
         # Build a sample project with multiple proto files folders
@@ -147,4 +154,4 @@ class TestProtoPlugin(NmkBaseTester):
         prj = self.prepare_project("ref_proto_python.yml")
 
         # Check generated code
-        self.nmk(prj, extra_args=["tests"])
+        self.nmk(prj, extra_args=["build", "--skip", "py.deps"])

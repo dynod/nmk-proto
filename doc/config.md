@@ -1,4 +1,4 @@
-# Configuration Reference
+# 📖 Configuration Reference
 
 The **`nmk-proto`** plugin handles the configuration items listed in this page.
 

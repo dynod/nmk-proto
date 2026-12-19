@@ -15,11 +15,11 @@ jobs:
                     - ubuntu-latest
                     - windows-latest
                 version:
-                    - "3.10"
                     - "3.11"
                     - "3.12"
                     - "3.13"
                     - "3.14"
+                    - "3.15"
         runs-on: ${{ matrix.os }}
         steps:
             # Checkout and fetch tags
@@ -30,11 +30,17 @@ jobs:
                   fetch-tags: true
                   submodules: true
 
-            # Setup python
-            - name: Set up Python ${{ matrix.version }}
-              uses: actions/setup-python@v6.1.0
+            # Setup python through uv
+            - name: Install uv
+              uses: astral-sh/setup-uv@v8.2.0
               with:
                   python-version: ${{ matrix.version }}
+                  enable-cache: false
+            - name: Fix uv python path
+              shell: bash
+              run: echo "UV_PYTHON_BIN_DIR=$UV_PYTHON_INSTALL_DIR" >> $GITHUB_ENV
+            - name: Set up Python ${{ matrix.version }}
+              run: uv python install ${{ matrix.version }} --default
 
             # Trigger build and tests + archive output
             - name: Build and tests
@@ -69,7 +75,7 @@ jobs:
 
 
             - name: Upload coverage information
-              uses: codecov/codecov-action@v4.3.1
+              uses: codecov/codecov-action@v7.1.1
               with: {'files': 'out/coverage.xml'}
               env: {'CODECOV_TOKEN': '${{ secrets.CODECOV_TOKEN }}'}
               
@@ -88,14 +94,20 @@ jobs:
                   fetch-depth: 0
                   fetch-tags: true
                   submodules: true
-            - name: Set up Python
-              uses: actions/setup-python@v6.1.0
+            - name: Install uv
+              uses: astral-sh/setup-uv@v8.2.0
               with:
-                  python-version: "3.10"
+                  python-version: "3.11"
+                  enable-cache: false
+            - name: Fix uv python path
+              shell: bash
+              run: echo "UV_PYTHON_BIN_DIR=$UV_PYTHON_INSTALL_DIR" >> $GITHUB_ENV
+            - name: Set up Python
+              run: uv python install 3.11 --default
             - name: Build
               run: ./buildenv.sh run nmk package
 
             - name: Publish package on pypi.org
-              uses: pypa/gh-action-pypi-publish@v1.13.0
-              with: {'user': '__token__', 'password': '${{ secrets.pypi_password }}', 'packages_dir': 'out/artifacts'}
+              uses: pypa/gh-action-pypi-publish@v1.14.3
+              with: {'user': '__token__', 'password': '${{ secrets.pypi_password }}', 'packages_dir': 'out/python/wheel_dist'}
               
