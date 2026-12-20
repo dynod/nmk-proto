@@ -73,10 +73,10 @@
         "--proto_path",
         ".nmk/protos"
     ],
-    "cSpell.enableFiletypes": [
-        "proto3",
-        "yaml",
-        "python"
-    ],
+    "cSpell.enabledFileTypes": {
+        "proto3": true,
+        "yaml": true,
+        "python": true
+    },
     "cSpell.allowCompoundWords": true
 }

@@ -26,8 +26,8 @@ config:
   # Extra VSCode settings
   vscodeSettingsItems:
     # Spell check for proto files
-    cSpell.enableFiletypes:
-      - proto3
+    cSpell.enabledFileTypes:
+      proto3: true
     # Extra keywords for spell check
     cSpell.words:
       - proto
