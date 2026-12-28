@@ -16,6 +16,8 @@ path:
   - src
 
 config:
+  projectDescription: Code generation plugin from proto files for nmk build system
+
   # Nmk dependencies
   pythonPackageRequirements:
     - nmk-base
@@ -24,8 +26,6 @@ config:
 
   # Extra setup data
   pythonProjectFileItems:
-    project:
-      description: Code generation plugin from proto files for nmk build system
     tool:
       coverage:
         run:
