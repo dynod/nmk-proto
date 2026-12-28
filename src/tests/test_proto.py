@@ -125,7 +125,9 @@ class TestProtoPlugin(NmkBaseTester):
         self.nmk(prj, extra_args=["build", "--skip", "py.deps"])
 
         # Run in a subprocess to check code conflicts (otherwise fail since sample module is not installed in project/workspace venv)
-        cp = subprocess.run(["uv", "run", "nmk", "-p", "ref_proto_python_ko.yml", "proto.check.py"], check=False, cwd=self.test_folder)
+        cp = subprocess.run(
+            ["uv", "run", "nmk", "-p", "ref_proto_python_ko.yml", "proto.check.py", "--config", "gitEnableDirtyCheck=false"], check=False, cwd=self.test_folder
+        )
         assert cp.returncode == 1
         assert "An error occurred during task proto.check.py build: Couldn't build proto file into descriptor pool: duplicate symbol 'FOO'" in (
             self.test_folder / ".nmk" / "nmk.log"
@@ -133,7 +135,20 @@ class TestProtoPlugin(NmkBaseTester):
 
         # Retry with disabled check
         cp = subprocess.run(
-            ["uv", "run", "nmk", "-p", "ref_proto_python_ko.yml", "proto.check.py", "--config", '{"protoDisableCheck":true}'], check=False, cwd=self.test_folder
+            [
+                "uv",
+                "run",
+                "nmk",
+                "-p",
+                "ref_proto_python_ko.yml",
+                "proto.check.py",
+                "--config",
+                '{"protoDisableCheck":true}',
+                "--config",
+                "gitEnableDirtyCheck=false",
+            ],
+            check=False,
+            cwd=self.test_folder,
         )
         assert cp.returncode == 0
 
